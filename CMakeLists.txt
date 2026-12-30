@@ -1,19 +1,12 @@
 cmake_minimum_required(VERSION 3.10)
-project(MapReduce C)
-set(CMAKE_C_COMPILER clang)
+project(multithreaded_mapreduce C)
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-include_directories(src)
-include_directories(include)
 
-add_executable(
-  mapreduce
-  src/main.c
-  src/mapreduce.c
-  src/map_and_reduce.c
-  src/free_output.c
-  src/test.c
-  src/partition.c
-  src/number_of_mappers_reducers.c
-  src/single_map.c
-  src/single_reduce.c)
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
+add_executable(mapreduce src/demo.c src/mapreduce.c)
+target_include_directories(mapreduce PRIVATE include)
+target_link_libraries(mapreduce PRIVATE Threads::Threads)
