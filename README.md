@@ -51,6 +51,12 @@ The public interface is declared in `include/interface.h`.
 
 The framework never inspects the input itself, so the same code can run any job that fits the map and reduce model.
 
+### Limits
+
+- Keys and values hold up to 15 characters each. Longer ones are cut off when emitted.
+- Only one `mr_exec()` call can run at a time, because emitted results are kept in shared global storage.
+- The caller frees the output: each entry's `value`, then `kv_lst`.
+
 ## Example: Word Count
 
 In pseudocode, the two functions look like this:
@@ -82,6 +88,7 @@ Here is how two lines of text move through each stage:
 ├── include/
 │   └── interface.h     # Public API
 └── src/
+    ├── demo.c          # Word count example
     └── mapreduce.c     # Framework implementation
 ```
 
@@ -90,7 +97,7 @@ Here is how two lines of text move through each stage:
 ### Requirements
 
 - C compiler (`clang` or `gcc`)
-- CMake
+- CMake 3.10+
 - POSIX threads (Linux or macOS)
 
 ### Compile
@@ -106,4 +113,12 @@ make
 
 ```bash
 ./mapreduce
+```
+
+The demo runs the word count example above with two map threads and two reduce threads:
+
+```text
+blue: 2
+green: 1
+red: 2
 ```
